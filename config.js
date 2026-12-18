@@ -48,9 +48,6 @@ window.SITE = {
 
   // App Store のリンク（toppaのQC3級・QC2級は index.html に直接書いてある。空のものは、グレーで押せない表示になる）
   stores: {
-    faceup: "https://apps.apple.com/jp/app/id6790339306",
-    // shikaku のアプリ：URLを入れると、「公開予定」の表示が消えてボタンが使えるようになる（空にすると戻る）
-    shikakuQc3: "https://apps.apple.com/jp/app/id6834291242",
-    shikakuQc2: "https://apps.apple.com/jp/app/id6839858162"
+    faceup: "https://apps.apple.com/jp/app/id6790339306"
   }
 };
