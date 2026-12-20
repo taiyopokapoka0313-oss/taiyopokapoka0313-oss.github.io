@@ -1,5 +1,5 @@
 // お問い合わせフォーム。送り先は config.js の formEndpoint（Google Apps Script）。
-// ・URLの ?app=faceup|qc3|qc2|site&target=…&info=…（アプリのお問い合わせボタン）で、対象・画面名・アプリ情報を入れる。
+// ・URLの ?app=faceup|qc3|qc2|nikyu|site&target=…&info=…（アプリのお問い合わせボタン）で、対象・画面名・アプリ情報を入れる。
 // ・「問題の場所」の選択肢は questions-index.js（toppa のアプリだけ。toppa は日本語のみなので訳さない）。
 (function () {
   var S = window.SITE || {};
@@ -9,7 +9,7 @@
   var I = window.I18N;
   var Q = window.QUESTION_INDEX || {};
   var params = new URLSearchParams(location.search);
-  var NAMES = { faceup: "FaceUP", qc3: "QC検定3級（toppa）", qc2: "QC検定2級（toppa）", site: "Webサイト・その他" };
+  var NAMES = { faceup: "FaceUP", qc3: "QC検定3級（toppa）", qc2: "QC検定2級（toppa）", nikyu: "二級建築士（toppa）", site: "Webサイト・その他" };
   var MODES = { drill: "DRILL", drill3: "DRILL（3級問題）", mock: "模擬試験", step: "STEP" };
   var ROMAN = ["Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ", "Ⅴ", "Ⅵ", "Ⅶ", "Ⅷ", "Ⅸ", "Ⅹ", "Ⅺ", "Ⅻ"];
 
@@ -50,7 +50,8 @@
     if (!d) { return; }
     var keys = ["drill"];
     if (d.drill3) { keys.push("drill3"); }
-    keys.push("mock", "step");
+    keys.push("mock");
+    if (d.step.length) { keys.push("step"); }
     fill(mode, "指定しない", keys.map(function (k) { return [k, MODES[k]]; }));
   }
 
@@ -90,10 +91,10 @@
         show(1, "STEP番号", d.step[v1].steps.map(function (n) { return [String(n), "STEP " + (ROMAN[n - 1] || n)]; }));
       }
     } else if (m === "mock") {
-      if (changed < 0) { show(0, "模試", Object.keys(d.mock).map(function (k) { return [k, "模試" + k]; })); }
-      else if (changed === 0 && v1) { show(1, "大問", list(d.mock[v1])); }
+      if (changed < 0) { show(0, d.mockTitles[0], d.mock.map(function (x, i) { return [String(i), x.name]; })); }
+      else if (changed === 0 && v1) { show(1, d.mockTitles[1], list(d.mock[v1].chapters)); }
       else if (changed === 1 && v2) {
-        show(2, "小問", d.mock[v1][v2].questions.map(function (x, i) { return [String(i), x]; }));
+        show(2, "小問", d.mock[v1].chapters[v2].questions.map(function (x, i) { return [String(i), x]; }));
       }
     }
   }
@@ -106,9 +107,9 @@
     var v1 = sub[0].value, v2 = sub[1].value, v3 = sub[2].value;
     if (!v1) { return parts[0]; }
     if (m === "mock") {
-      parts[0] += " " + v1;
-      if (v2) { parts.push(d.mock[v1][v2].label); }
-      if (v3) { parts.push(d.mock[v1][v2].questions[v3]); }
+      parts.push(d.mock[v1].name);
+      if (v2) { parts.push(d.mock[v1].chapters[v2].label); }
+      if (v3) { parts.push(d.mock[v1].chapters[v2].questions[v3]); }
     } else {
       parts.push(d[m][v1].label);
       if (v2) { parts.push(m === "step" ? "STEP " + (ROMAN[v2 - 1] || v2) : v2 + " / " + d[m][v1].total); }
@@ -205,6 +206,12 @@
 
   // ---------- 最初の状態 ----------
   var from = params.get("app");
+  // 二級建築士はまだ公開前なので、アプリのお問い合わせボタンから来たときだけ選択肢に出す
+  if (from === "nikyu") {
+    var option = new Option(NAMES.nikyu, "nikyu");
+    option.lang = "ja";
+    app.add(option, app.querySelector('option[value="site"]'));
+  }
   if (NAMES[from]) { app.value = from; }
   screenName.value = startTarget;
   try { email.value = localStorage.getItem("contactEmail") || ""; } catch (err) {}

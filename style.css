@@ -74,7 +74,7 @@ img { max-width: 100%; display: block; }
   .lang .chev { display: none; }
 }
 .brand { white-space: nowrap; font-weight: 800; letter-spacing: .02em; display: inline-flex; align-items: center; gap: 8px; color: var(--text); text-decoration: none; }
-.dot { width: 14px; height: 14px; border-radius: 50%; background: var(--o-bg); border: 2px solid var(--o-bd); display: inline-block; }
+.mark { width: 28px; height: 28px; flex: none; }
 
 /* ---------- hero ---------- */
 .hero { position: relative; overflow: hidden; padding: 72px 0 56px; text-align: center; }
