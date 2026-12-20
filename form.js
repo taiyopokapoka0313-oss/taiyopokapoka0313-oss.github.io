@@ -27,7 +27,7 @@
     var on = useGiven();
     $("f-given").hidden = !on;
     mode.parentNode.hidden = on;
-    $("f-given-text").textContent = on ? given : "";
+    $("f-given-text").textContent = on ? given.replace(/ \/ /g, "\u00a0/\u00a0") : "";   // 「4 / 19」が途中で折り返さないように
   }
 
   // ---------- 選択肢を作る ----------
