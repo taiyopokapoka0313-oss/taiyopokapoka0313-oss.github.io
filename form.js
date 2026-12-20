@@ -1,5 +1,6 @@
 // お問い合わせフォーム。送り先は config.js の formEndpoint（Google Apps Script）。
 // ・URLの ?app=faceup|qc3|qc2|nikyu|site&target=…&info=…（アプリのお問い合わせボタン）で、対象・画面名・アプリ情報を入れる。
+// ・問題画面の「！」ボタンは &type=content&place=… も付ける。place は問題の場所の文字列で、入力済みとして出す（「選び直す」で選択肢に戻る）。
 // ・「問題の場所」の選択肢は questions-index.js（toppa のアプリだけ。toppa は日本語のみなので訳さない）。
 (function () {
   var S = window.SITE || {};
@@ -18,6 +19,16 @@
   var place = $("f-place"), mode = $("f-mode"), sub = [$("f-sub1"), $("f-sub2"), $("f-sub3")];
   var submit = $("f-submit"), error = $("f-error"), done = $("f-done");
   var startTarget = params.get("target") || "";
+  // アプリの問題画面から来たときの「問題の場所」。アプリが作った文字列をそのまま送る（公開中の版と選択肢の番号がずれても、正しく届く）
+  var given = (params.get("place") || "").slice(0, 200);
+  var givenApp = params.get("app");
+  function useGiven() { return !!given && app.value === givenApp; }
+  function showGiven() {
+    var on = useGiven();
+    $("f-given").hidden = !on;
+    mode.parentNode.hidden = on;
+    $("f-given-text").textContent = on ? given : "";
+  }
 
   // ---------- 選択肢を作る ----------
   function fill(select, placeholder, items) {
@@ -101,6 +112,7 @@
 
   // 送る内容に入れる「問題の場所」の文字列（アプリの画面の表示に合わせる）
   function placeText() {
+    if (useGiven()) { return given; }
     var d = Q[app.value], m = mode.value;
     if (!d || !m) { return ""; }
     var parts = [MODES[m]];
@@ -121,7 +133,12 @@
     screenName.value = "";
     mode.value = "";
     hideFrom(0);
-    setTypes(); setModes(); setFields();
+    setTypes(); setModes(); setFields(); showGiven();
+  });
+  $("f-given-change").addEventListener("click", function () {
+    given = "";
+    showGiven();
+    mode.focus();
   });
   mode.addEventListener("change", function () { setPlace(-1); });
   sub.forEach(function (s, i) { s.addEventListener("change", function () { setPlace(i); }); });
@@ -215,7 +232,8 @@
   if (NAMES[from]) { app.value = from; }
   screenName.value = startTarget;
   try { email.value = localStorage.getItem("contactEmail") || ""; } catch (err) {}
-  setTypes(); setModes(); setFields(); hideFrom(0);
+  setTypes(); setModes(); setFields(); hideFrom(0); showGiven();
+  if (params.get("type") === "content" && isToppa()) { type.value = "content"; }
   form.hidden = false;
   $("mail-btn").hidden = true;
   if (NAMES[from]) { document.getElementById("contact").scrollIntoView(); }
